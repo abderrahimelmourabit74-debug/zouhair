@@ -1,0 +1,980 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SmartPlay - Educational Quiz Game | Math, History, Science & More</title>
+    <style>
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+       
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+          
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            width: 70%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #000000, #0a1a2f);
+            position: relative;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+       
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(2px 2px at 20px 30px, #ff6b35, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 40px 70px, #4a90e2, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 80px 120px, #ff6b35, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 160px 50px, #4a90e2, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 250px 180px, #ff6b35, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 350px 90px, #4a90e2, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 450px 200px, #ff6b35, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 550px 140px, #4a90e2, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 600px 600px;
+            opacity: 0.3;
+            animation: starsMove 60s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes starsMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-600px); }
+        }
+
+        /* Main Game Card - PERFECTLY CENTERED */
+        .game-card {
+            background: rgba(10, 20, 30, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid #4a90e2;
+            width: 100%;
+            max-width: 900px;
+            margin: 0;  /* Removed any auto margin */
+            padding: 30px 25px;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5),
+                        0 0 20px rgba(74, 144, 226, 0.3),
+                        inset 0 0 20px rgba(255, 107, 53, 0.2);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            transition: all 0.3s ease;
+            animation: cardGlow 3s infinite alternate;
+        }
+
+        @keyframes cardGlow {
+            0% { box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 30px rgba(74, 144, 226, 0.3), inset 0 0 20px rgba(255, 107, 53, 0.2); }
+            100% { box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 50px rgba(74, 144, 226, 0.6), inset 0 0 30px rgba(255, 107, 53, 0.4); }
+        }
+
+        .game-card h1 {
+            color: #ff6b35;
+            font-size: 2.8em;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 #4a90e2, 5px 5px 0 rgba(0,0,0,0.5);
+            letter-spacing: 2px;
+            animation: titlePulse 2s infinite;
+        }
+
+        @keyframes titlePulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .game-card h2 {
+            color: #4a90e2;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0 #ff6b35;
+        }
+
+        
+        .question-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .question-text {
+            color: #ffffff;
+            font-size: 1.8rem;
+            font-weight: bold;
+            line-height: 1.4;
+            text-align: center;
+            word-break: break-word;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.8rem;
+            background-color: #ff6b35;
+            margin-left: 5px;
+            animation: blink 0.8s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .category-btn, .answer-btn, .editor-btn, .avatar-btn {
+            padding: 12px 20px;
+            margin: 8px 8px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #1a1a1a, #2a2a2a);
+            color: white;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #4a90e2;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .category-btn:hover, .editor-btn:hover, .avatar-btn:hover, .answer-btn:hover {
+            transform: translateY(-3px);
+            border-color: #ff6b35;
+            box-shadow: 0 10px 25px rgba(255, 107, 53, 0.4);
+        }
+
+        .answer-btn {
+            width: calc(100% - 16px);
+            margin: 8px;
+            text-align: center;
+        }
+
+       
+        .avatar-section {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #ff6b35;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .avatar-section:hover {
+            transform: scale(1.02);
+            border-color: #4a90e2;
+        }
+
+        .current-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px;
+            background: rgba(255,107,53,0.1);
+            border-radius: 50px;
+            flex-wrap: wrap;
+        }
+
+        .avatar-preview {
+            font-size: 3rem;
+            filter: drop-shadow(0 0 15px rgba(255,107,53,0.6));
+            animation: avatarGlow 2s infinite alternate;
+        }
+
+        @keyframes avatarGlow {
+            0% { filter: drop-shadow(0 0 5px #ff6b35); transform: scale(1); }
+            100% { filter: drop-shadow(0 0 20px #4a90e2); transform: scale(1.05); }
+        }
+
+        .avatar-name {
+            color: #ff6b35;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .avatar-option {
+            background: linear-gradient(135deg, #1a1a2e, #0a0a1a);
+            border: 2px solid #4a90e2;
+            border-radius: 15px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .avatar-option:hover, .avatar-option.selected {
+            border-color: #ff6b35;
+            background: linear-gradient(135deg, #ff6b3522, #4a90e222);
+            box-shadow: 0 0 15px rgba(255,107,53,0.5);
+            transform: scale(1.02);
+        }
+
+        .avatar-emoji { font-size: 2.5rem; display: block; }
+        .avatar-label { color: white; font-size: 0.75rem; }
+
+        /* Editor Panel */
+        .editor-panel {
+            background: rgba(0,0,0,0.6);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 15px;
+            border: 1px solid #4a90e2;
+        }
+
+        .input-group {
+            margin: 12px 0;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            color: #ff6b35;
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 0.85em;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 30px;
+            border: 1px solid #4a90e2;
+            background: #0a1a2f;
+            color: white;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .answers-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .answer-input { flex: 1; min-width: 100px; }
+
+        .question-list {
+            max-height: 280px;
+            overflow-y: auto;
+            margin: 12px 0;
+            background: rgba(0,0,0,0.4);
+            border-radius: 15px;
+            padding: 8px;
+        }
+
+        .question-item {
+            background: #1a1a2e;
+            margin: 6px 0;
+            padding: 8px 12px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid #ff6b35;
+            text-align: left;
+        }
+
+        .question-text-item {
+            color: #fff;
+            font-size: 0.85em;
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .delete-btn {
+            background: #ff416c;
+            border: none;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .badge-cat {
+            background: #4a90e2;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7em;
+            display: inline-block;
+            margin: 5px 0;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: #1a1a2e;
+            border: 1px solid #4a90e2;
+            padding: 8px;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(45deg, #ff6b35, #4a90e2);
+            border-color: #ff6b35;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #1a1a1a;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b35, #4a90e2);
+            transition: width 0.3s;
+        }
+
+        #timerBarContainer {
+            width: 100%;
+            height: 12px;
+            background: #1a1a1a;
+            border-radius: 10px;
+            margin: 12px 0;
+        }
+
+        #timerBar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4a90e2, #ff6b35);
+            transition: width 1s linear;
+            border-radius: 10px;
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #0a1a2f;
+            border: 2px solid #ff6b35;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            color: white;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+            border-color: #4a90e2;
+        }
+
+        .floating-emoji {
+            position: absolute;
+            font-size: 1.8rem;
+            animation: floatUp 2.5s ease-out forwards;
+            pointer-events: none;
+            filter: drop-shadow(0 0 8px #ff6b35);
+            z-index: 10000;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-350px) rotate(360deg); opacity: 0; }
+        }
+
+        .flash-correct { animation: flashCorrect 0.6s ease-out; }
+        .flash-wrong { animation: flashWrong 0.6s ease-out; }
+        @keyframes flashCorrect {
+            0% { background-color: rgba(74, 144, 226, 0); }
+            30% { background-color: rgba(74, 144, 226, 0.3); }
+            100% { background-color: rgba(74, 144, 226, 0); }
+        }
+        @keyframes flashWrong {
+            0% { background-color: rgba(255, 107, 53, 0); }
+            30% { background-color: rgba(255, 107, 53, 0.3); }
+            100% { background-color: rgba(255, 107, 53, 0); }
+        }
+
+        .correct { background: linear-gradient(45deg, #00b09b, #96c93d) !important; border: 2px solid #00ff00 !important; }
+        .wrong { background: linear-gradient(45deg, #ff416c, #ff4b2b) !important; border: 2px solid #ff0000 !important; }
+
+        .game-msg {
+            padding: 8px;
+            border-radius: 30px;
+            margin: 8px 0;
+            font-weight: bold;
+        }
+
+        #timerDisplay {
+            color: #ff6b35;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 600px) {
+            .game-card { padding: 20px 15px; width: 95%; max-width: 95%; }
+            .game-card h1 { font-size: 2em; }
+            .avatar-grid { grid-template-columns: repeat(3, 1fr); }
+            .answers-row { flex-direction: column; }
+            .question-text { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-card" id="gameContainer"></div>
+
+<script>
+   
+    const AVATARS = [
+        { id: 'warrior', emoji: '⚔️🧙', name: 'Warrior', color: '#ff6b35' },
+        { id: 'mage', emoji: '🔮🧙‍♂️', name: 'Mage', color: '#9b59b6' },
+        { id: 'archer', emoji: '🏹🏃', name: 'Archer', color: '#2ecc71' },
+        { id: 'scholar', emoji: '📚🎓', name: 'Scholar', color: '#3498db' },
+        { id: 'ninja', emoji: '🥷⚡', name: 'Ninja', color: '#e74c3c' },
+        { id: 'robot', emoji: '🤖⚙️', name: 'Robot', color: '#95a5a6' }
+    ];
+    let selectedAvatar = null;
+    
+    function loadAvatar() {
+        const saved = localStorage.getItem('SmartPlay_Avatar');
+        if(saved) { const found = AVATARS.find(a => a.id === saved); if(found) selectedAvatar = found; }
+        if(!selectedAvatar) selectedAvatar = AVATARS[0];
+    }
+    function saveAvatar() { localStorage.setItem('SmartPlay_Avatar', selectedAvatar.id); }
+    function setAvatar(avatar) { selectedAvatar = avatar; saveAvatar(); updateAvatarDisplay(); showMessage(`✅ Selected ${avatar.name}`, true); }
+    function updateAvatarDisplay() {
+        const disp = document.getElementById('avatarDisplayMain');
+        if(disp && selectedAvatar) disp.innerHTML = `<div class="current-avatar"><div class="avatar-preview">${selectedAvatar.emoji}</div><div class="avatar-name">${selectedAvatar.name}</div></div>`;
+    }
+
+   
+    
+    async function animateQuestionText(element, fullText, onComplete) {
+        element.innerHTML = '';
+        let i = 0;
+        const speed = 45;
+        const cursor = '<span class="typing-cursor"></span>';
+        
+        return new Promise((resolve) => {
+            function typeNext() {
+                if (i < fullText.length) {
+                    element.innerHTML = fullText.substring(0, i + 1) + cursor;
+                    i++;
+                    setTimeout(typeNext, speed);
+                } else {
+                    element.innerHTML = fullText;
+                    if (onComplete) onComplete();
+                    resolve();
+                }
+            }
+            typeNext();
+        });
+    }
+    
+    
+    function shuffleQuestionAnswers(questionObj) {
+        const answerItems = questionObj.answers.map((text, idx) => ({
+            text: text,
+            isCorrect: (idx === questionObj.correct)
+        }));
+        
+        for (let i = answerItems.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [answerItems[i], answerItems[j]] = [answerItems[j], answerItems[i]];
+        }
+        
+        const shuffledAnswers = answerItems.map(item => item.text);
+        const newCorrectIndex = answerItems.findIndex(item => item.isCorrect === true);
+        
+        return {
+            q: questionObj.q,
+            answers: shuffledAnswers,
+            correct: newCorrectIndex
+        };
+    }
+
+
+
+    let baseQuestions = { 
+        math: { easy: [], medium: [], hard: [] }, 
+        physics: { easy: [], medium: [], hard: [] }, 
+        geography: { easy: [], medium: [], hard: [] }, 
+        science: { easy: [], medium: [], hard: [] }, 
+        history: { easy: [], medium: [], hard: [] } 
+    };
+    
+    function initBaseQuestions() {
+     
+        baseQuestions.math.easy = [
+            { q: "What is 15 + 28?", answers: ["43", "42", "41"], correct: 0 },
+            { q: "Which is the smallest prime number?", answers: ["2", "1", "3"], correct: 0 },
+            { q: "12 × 8 = ?", answers: ["96", "84", "108"], correct: 0 },
+            { q: "If you have 3 apples and buy 5 more, how many total?", answers: ["8", "7", "9"], correct: 0 },
+            { q: "What is half of 50?", answers: ["25", "20", "30"], correct: 0 }
+        ];
+        baseQuestions.math.medium = [
+            { q: "Solve: 144 ÷ 12", answers: ["12", "10", "14"], correct: 0 },
+            { q: "What is 20% of 80?", answers: ["16", "20", "18"], correct: 0 },
+            { q: "Find the area of a square with side 7cm", answers: ["49 cm²", "28 cm²", "14 cm²"], correct: 0 },
+            { q: "Which number is a multiple of both 3 and 4?", answers: ["12", "18", "24"], correct: 0 }
+        ];
+        baseQuestions.math.hard = [
+            { q: "What is the square root of 256?", answers: ["16", "14", "18"], correct: 0 },
+            { q: "If x + 5 = 12, what is x?", answers: ["7", "17", "5"], correct: 0 },
+            { q: "A triangle has angles 45°, 45°, what is the third angle?", answers: ["90°", "60°", "30°"], correct: 0 }
+        ];
+        
+       
+        baseQuestions.physics.easy = [
+            { q: "What is the unit of electric current?", answers: ["Ampere", "Volt", "Ohm"], correct: 0 },
+            { q: "Which force pulls objects towards Earth?", answers: ["Gravity", "Magnetism", "Friction"], correct: 0 },
+            { q: "What is the boiling point of water in Celsius?", answers: ["100°C", "90°C", "110°C"], correct: 0 },
+            { q: "Sound cannot travel through:", answers: ["Vacuum", "Water", "Air"], correct: 0 }
+        ];
+        baseQuestions.physics.medium = [
+            { q: "Who discovered the theory of relativity?", answers: ["Einstein", "Newton", "Galileo"], correct: 0 },
+            { q: "What is the SI unit of force?", answers: ["Newton", "Joule", "Watt"], correct: 0 },
+            { q: "Which color has the longest wavelength?", answers: ["Red", "Blue", "Green"], correct: 0 }
+        ];
+        baseQuestions.physics.hard = [
+            { q: "What does 'LED' stand for?", answers: ["Light Emitting Diode", "Liquid Energy Display", "Laser Electronic Device"], correct: 0 },
+            { q: "Which law states 'For every action, there is an equal and opposite reaction'?", answers: ["Newton's Third Law", "Newton's First Law", "Law of Gravity"], correct: 0 }
+        ];
+        
+       
+        baseQuestions.geography.easy = [
+            { q: "Which is the longest river in Africa?", answers: ["Nile", "Congo", "Zambezi"], correct: 0 },
+            { q: "What is the capital of Japan?", answers: ["Tokyo", "Kyoto", "Osaka"], correct: 0 },
+            { q: "Which desert is the largest non-polar desert?", answers: ["Sahara", "Gobi", "Kalahari"], correct: 0 },
+            { q: "Mount Everest is located in which mountain range?", answers: ["Himalayas", "Andes", "Rockies"], correct: 0 }
+        ];
+        baseQuestions.geography.medium = [
+            { q: "Which country has the most natural lakes?", answers: ["Canada", "USA", "Russia"], correct: 0 },
+            { q: "What is the smallest country in the world?", answers: ["Vatican City", "Monaco", "San Marino"], correct: 0 },
+            { q: "The Amazon rainforest is primarily located in which country?", answers: ["Brazil", "Peru", "Colombia"], correct: 0 }
+        ];
+        baseQuestions.geography.hard = [
+            { q: "What is the deepest ocean trench?", answers: ["Mariana Trench", "Tonga Trench", "Philippine Trench"], correct: 0 },
+            { q: "Which European city is split by the Danube River?", answers: ["Budapest", "Vienna", "Prague"], correct: 0 }
+        ];
+        
+        
+        baseQuestions.science.easy = [
+            { q: "What gas do plants absorb from the air?", answers: ["Carbon Dioxide", "Oxygen", "Nitrogen"], correct: 0 },
+            { q: "Which organ pumps blood through the body?", answers: ["Heart", "Brain", "Lungs"], correct: 0 },
+            { q: "What is the hardest natural substance?", answers: ["Diamond", "Iron", "Gold"], correct: 0 },
+            { q: "Which planet is known as the Red Planet?", answers: ["Mars", "Jupiter", "Venus"], correct: 0 }
+        ];
+        baseQuestions.science.medium = [
+            { q: "What is the process by which plants make food?", answers: ["Photosynthesis", "Respiration", "Fermentation"], correct: 0 },
+            { q: "Which vitamin is produced by the human skin when exposed to sunlight?", answers: ["Vitamin D", "Vitamin C", "Vitamin A"], correct: 0 },
+            { q: "What is the pH of pure water?", answers: ["7", "5", "9"], correct: 0 }
+        ];
+        baseQuestions.science.hard = [
+            { q: "Which scientist developed the theory of evolution by natural selection?", answers: ["Charles Darwin", "Gregor Mendel", "Louis Pasteur"], correct: 0 },
+            { q: "What is the most abundant gas in Earth's atmosphere?", answers: ["Nitrogen", "Oxygen", "Argon"], correct: 0 }
+        ];
+        
+        // ========== HISTORY (Diverse & Engaging) ==========
+        baseQuestions.history.easy = [
+            { q: "Who painted the Mona Lisa?", answers: ["Leonardo da Vinci", "Van Gogh", "Picasso"], correct: 0 },
+            { q: "Which ancient civilization built Machu Picchu?", answers: ["Inca", "Aztec", "Maya"], correct: 0 },
+            { q: "Who was the first President of the United States?", answers: ["George Washington", "Thomas Jefferson", "John Adams"], correct: 0 },
+            { q: "The Great Wall was built in which country?", answers: ["China", "India", "Japan"], correct: 0 }
+        ];
+        baseQuestions.history.medium = [
+            { q: "Which year did World War II end?", answers: ["1945", "1939", "1944"], correct: 0 },
+            { q: "Who was known as the 'Iron Chancellor' of Germany?", answers: ["Otto von Bismarck", "Adolf Hitler", "Kaiser Wilhelm"], correct: 0 },
+            { q: "The ancient library of Alexandria was located in which country?", answers: ["Egypt", "Greece", "Rome"], correct: 0 }
+        ];
+        baseQuestions.history.hard = [
+            { q: "Who was the first woman to win a Nobel Prize?", answers: ["Marie Curie", "Mother Teresa", "Rosalind Franklin"], correct: 0 },
+            { q: "The Battle of Hastings took place in which year?", answers: ["1066", "1215", "1492"], correct: 0 }
+        ];
+        
+
+
+
+
+
+        for(let cat of ['physics','geography','science','history']) {
+            for(let level of ['easy','medium','hard']) {
+                while(baseQuestions[cat][level].length < 4) {
+                    baseQuestions[cat][level].push({ q:`Extra ${level} question in ${cat}`, answers:["Correct","Wrong1","Wrong2"], correct:0 });
+                }
+            }
+        }
+    }
+    initBaseQuestions();
+    
+    let customQuestions = {};
+    function loadCustom() { const saved = localStorage.getItem("SmartPlay_Custom"); if(saved) customQuestions = JSON.parse(saved); else customQuestions = {}; ["math","physics","geography","science","history"].forEach(c => ["easy","medium","hard"].forEach(d => { if(!customQuestions[`${c}_${d}`]) customQuestions[`${c}_${d}`] = []; })); }
+    function saveCustom() { localStorage.setItem("SmartPlay_Custom", JSON.stringify(customQuestions)); }
+    
+    function getCombined(cat, diff) { 
+        const base = baseQuestions[cat]?.[diff] || [];
+        const custom = customQuestions[`${cat}_${diff}`] || [];
+        return [...base.map(q => ({...q})), ...custom.map(q => ({...q}))];
+    }
+    
+    function createPool(cat, diff) {
+        let combined = getCombined(cat, diff);
+        if(combined.length === 0) return [];
+        let pool = [];
+        for(let i=0; i<Math.ceil(30/combined.length); i++) combined.forEach(q => pool.push({...q}));
+        return shuffle(pool.slice(0,30));
+    }
+    
+    function shuffle(arr) { for(let i=arr.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+    
+
+
+
+    let currentCategory = "", currentDifficulty = 1, currentQuestions = [], score = 0, qIndex = 0, timer, timeLeft = 10, canAnswer = true, isTyping = false;
+    const MIN_QS = 30;
+    const ANIM_DUR = 1800;
+    let audioCtx = null, soundEnabled = true;
+    
+    function initAudio() { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); document.addEventListener('click',()=>{ if(audioCtx?.state === 'suspended') audioCtx.resume(); },{once:true}); } catch(e) { soundEnabled=false; } }
+    function playCorrect() { if(soundEnabled && audioCtx) { const now=audioCtx.currentTime; [523,659,784].forEach((f,i)=>{ const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(0.2,now+0.05); g.gain.exponentialRampToValueAtTime(0.01,now+0.4); o.connect(g); g.connect(audioCtx.destination); o.start(now+i*0.1); o.stop(now+0.5); }); } }
+    function playWrong() { if(soundEnabled && audioCtx) { const now=audioCtx.currentTime; const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type='sawtooth'; o.frequency.setValueAtTime(300,now); o.frequency.exponentialRampToValueAtTime(150,now+0.4); g.gain.setValueAtTime(0.2,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.4); o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now+0.4); } }
+    
+    function showMessage(msg, success=true) { 
+        const container = document.getElementById("gameContainer"); 
+        const old = document.querySelector('.game-msg'); 
+        if(old) old.remove(); 
+        const div = document.createElement('div'); 
+        div.className = 'game-msg'; 
+        div.style.background = success ? '#00b09b' : '#ff416c'; 
+        div.style.color='white'; 
+        div.innerText=msg; 
+        container.insertBefore(div, container.firstChild); 
+        setTimeout(()=>div.remove(),2000); 
+    }
+    
+    function createFloatingEmojis(isCorrect) {
+        let c = document.querySelector('.effects-container'); 
+        if(!c) { c=document.createElement('div'); c.className='effects-container'; document.body.appendChild(c); }
+        const emojis = isCorrect ? ['🎉','✨','⭐','🏆','✅', selectedAvatar?.emoji||'😊'] : ['😢','💔','❌','😓'];
+        for(let i=0;i<12;i++) { setTimeout(()=>{ const e=document.createElement('div'); e.className='floating-emoji'; e.textContent=emojis[Math.floor(Math.random()*emojis.length)]; e.style.left=Math.random()*100+'%'; e.style.top=(40+Math.random()*40)+'%'; e.style.fontSize=(1.2+Math.random()*1.3)+'rem'; c.appendChild(e); setTimeout(()=>e.remove(),2500); }, i*40); }
+        const card = document.querySelector('.game-card');
+        if(card) { card.classList.add(isCorrect ? 'flash-correct' : 'flash-wrong'); setTimeout(()=> card.classList.remove('flash-correct','flash-wrong'), 600); }
+    }
+    
+    function showEditor() {
+        const container = document.getElementById("gameContainer");
+        container.innerHTML = `
+            <h1>✏️ Question Editor</h1>
+            <div class="tab-buttons"><button class="tab-btn active" onclick="switchTab('add')">➕ Add Question</button><button class="tab-btn" onclick="switchTab('list')">📋 My Questions</button><button class="tab-btn" onclick="showMainMenu()">🔙 Back</button></div>
+            <div id="editorContent"></div>
+        `;
+        switchTab('add');
+    }
+    
+    function switchTab(tab) {
+        const content = document.getElementById("editorContent");
+        if(tab === 'add') {
+            content.innerHTML = `<div class="editor-panel"><div class="input-group"><label>📂 Category:</label><select id="editCat"><option value="math">Mathematics</option><option value="physics">Physics</option><option value="geography">Geography</option><option value="science">Science</option><option value="history">History</option></select></div>
+            <div class="input-group"><label>⚡ Difficulty:</label><select id="editDiff"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
+            <div class="input-group"><label>❓ Question:</label><input type="text" id="qText" placeholder="Enter your question here"></div>
+            <div class="input-group"><label>📝 Answers (3 answers):</label><div class="answers-row"><input type="text" id="ans0" placeholder="Answer 1"><input type="text" id="ans1" placeholder="Answer 2"><input type="text" id="ans2" placeholder="Answer 3"></div></div>
+            <div class="input-group"><label>✅ Correct answer number (1-3):</label><input type="number" id="correctIdx" min="1" max="3" value="1"></div>
+            <button class="editor-btn" onclick="addCustomQuestion()">➕ Add Question</button></div>`;
+        } else {
+            let html = `<div class="editor-panel"><h3 style="color:#ff6b35">My Custom Questions</h3><div class="question-list">`;
+            let hasAny = false;
+            for(let cat of ['math','physics','geography','science','history']) {
+                for(let diff of ['easy','medium','hard']) {
+                    const key = `${cat}_${diff}`;
+                    const qs = customQuestions[key] || [];
+                    if(qs.length) {
+                        hasAny = true;
+                        html += `<div><span class="badge-cat">${getCatName(cat)} - ${diff==='easy'?'Easy':diff==='medium'?'Medium':'Hard'}</span></div>`;
+                        qs.forEach((q, idx) => {
+                            html += `<div class="question-item"><div class="question-text-item">📌 ${q.q.length>45?q.q.substring(0,45)+'...':q.q}</div><button class="delete-btn" onclick="deleteQuestion('${cat}','${diff}',${idx})">✖ Delete</button></div>`;
+                        });
+                    }
+                }
+            }
+            if(!hasAny) html += `<p style="color:#aaa; padding:20px;">📭 No custom questions yet. Add one!</p>`;
+            html += `</div></div>`;
+            content.innerHTML = html;
+        }
+        document.querySelectorAll('.tab-btn').forEach(btn=>btn.classList.remove('active'));
+        if(tab==='add') document.querySelector('.tab-btn')?.classList.add('active');
+        else document.querySelectorAll('.tab-btn')[1]?.classList.add('active');
+    }
+    
+    function getCatName(cat) { const n={math:"Math",physics:"Physics",geography:"Geography",science:"Science",history:"History"}; return n[cat]||cat; }
+    
+    function addCustomQuestion() {
+        const cat = document.getElementById("editCat").value;
+        const diff = document.getElementById("editDiff").value;
+        const qText = document.getElementById("qText").value.trim();
+        const a0 = document.getElementById("ans0").value.trim();
+        const a1 = document.getElementById("ans1").value.trim();
+        const a2 = document.getElementById("ans2").value.trim();
+        let correct = parseInt(document.getElementById("correctIdx").value)-1;
+        if(!qText) { showMessage("⚠️ Please enter the question",false); return; }
+        if(!a0||!a1||!a2) { showMessage("⚠️ Please enter all three answers",false); return; }
+        if(correct<0||correct>2) correct=0;
+        const key = `${cat}_${diff}`;
+        customQuestions[key].push({ q: qText, answers: [a0,a1,a2], correct: correct });
+        saveCustom();
+        showMessage(`✅ Question added to ${getCatName(cat)} - ${diff}`, true);
+        document.getElementById("qText").value="";
+        document.getElementById("ans0").value=""; document.getElementById("ans1").value=""; document.getElementById("ans2").value="";
+        switchTab('list');
+    }
+    
+    function deleteQuestion(cat, diff, idx) {
+        const key = `${cat}_${diff}`;
+        if(customQuestions[key] && customQuestions[key][idx]) {
+            customQuestions[key].splice(idx,1);
+            saveCustom();
+            showMessage("🗑️ Question deleted", true);
+            switchTab('list');
+        }
+    }
+    
+    
+    function showAvatarSelector() {
+        const container = document.getElementById("gameContainer");
+        container.innerHTML = `
+            <h1>👤 Choose Your Character</h1>
+            <div class="avatar-section"><div id="avatarDisplayMain"><div class="current-avatar"><div class="avatar-preview">${selectedAvatar.emoji}</div><div class="avatar-name">${selectedAvatar.name}</div></div></div>
+            <div class="avatar-grid">${AVATARS.map(a => `<div class="avatar-option ${selectedAvatar.id===a.id?'selected':''}" onclick="selectAvatarById('${a.id}')"><span class="avatar-emoji">${a.emoji}</span><span class="avatar-label">${a.name}</span></div>`).join('')}</div>
+            <button class="category-btn" onclick="showMainMenu()">✅ Confirm & Return</button></div>
+        `;
+    }
+    
+    function selectAvatarById(id) { const av = AVATARS.find(a=>a.id===id); if(av) setAvatar(av); showAvatarSelector(); }
+    
+    
+    function showMainMenu() {
+        const container = document.getElementById("gameContainer");
+        container.innerHTML = `
+            <h1>🎮 SmartPlay</h1>
+            <div class="avatar-section" onclick="showAvatarSelector()">
+                <div id="avatarDisplayMain"><div class="current-avatar"><div class="avatar-preview">${selectedAvatar.emoji}</div><div class="avatar-name">${selectedAvatar.name} ▼</div></div></div>
+            </div>
+            <div><button class="category-btn" onclick="selectDifficulty('math')">🧮 Mathematics</button><button class="category-btn" onclick="selectDifficulty('physics')">⚛ Physics</button><button class="category-btn" onclick="selectDifficulty('geography')">🌍 Geography</button><button class="category-btn" onclick="selectDifficulty('science')">🧪 Science</button><button class="category-btn" onclick="selectDifficulty('history')">🏛 History</button></div>
+            <div style="margin-top:15px;"><button class="category-btn" onclick="showEditor()" style="background: linear-gradient(45deg, #ff6b35, #4a90e2);">✏️ Question Editor (Add Your Own)</button></div>
+            <div style="margin-top:10px;"><button class="category-btn" onclick="showAvatarSelector()" style="background:#2c3e50;">👤 Change Character</button></div>
+        `;
+        updateAvatarDisplay();
+    }
+    
+   
+    function selectDifficulty(category) {
+        currentCategory = category;
+        const container = document.getElementById("gameContainer");
+        container.innerHTML = `<h1>Select Difficulty</h1><div class="current-avatar" style="justify-content:center; margin-bottom:15px;"><div class="avatar-preview" style="font-size:2rem;">${selectedAvatar.emoji}</div><div class="avatar-name">${selectedAvatar.name}</div></div><p>Category: <strong style="color:#ff6b35">${getCatName(category)}</strong></p><div id="diffBtns"></div><button onclick="showMainMenu()" class="category-btn" style="background:#666; margin-top:15px;">🔙 Back</button>`;
+        const btnsDiv = document.getElementById("diffBtns");
+        const levels = [{name:"Easy",val:1,color:"#00ff00"},{name:"Medium",val:2,color:"#ff6b35"},{name:"Hard",val:3,color:"#ff0000"}];
+        levels.forEach(l=>{ const b=document.createElement("button"); b.className="category-btn"; b.innerHTML=l.name; b.style.borderColor=l.color; b.onclick=()=>startGame(l.val); btnsDiv.appendChild(b); });
+    }
+    
+    function startGame(diff) {
+        currentDifficulty = diff;
+        score = 0; qIndex = 0;
+        let diffStr = diff===1?"easy":diff===2?"medium":"hard";
+        const rawPool = createPool(currentCategory, diffStr);
+        if(rawPool.length===0) { showMessage("⚠️ No questions available! Add via Editor",false); setTimeout(()=>showMainMenu(),1500); return; }
+        currentQuestions = rawPool.map(q => shuffleQuestionAnswers(q));
+        currentQuestions = shuffle(currentQuestions);
+        loadQuestion();
+    }
+    
+    async function loadQuestion() {
+        if(timer) clearInterval(timer);
+        if(qIndex >= MIN_QS) { finishGame(); return; }
+        await displayQuestionWithTyping();
+    }
+    
+    async function displayQuestionWithTyping() {
+        canAnswer = false;
+        isTyping = true;
+        
+        const q = currentQuestions[qIndex];
+        const progress = (qIndex / MIN_QS) * 100;
+        const diffName = currentDifficulty===1?"Easy":currentDifficulty===2?"Medium":"Hard";
+        const diffColor = currentDifficulty===1?"#00ff00":currentDifficulty===2?"#ff6b35":"#ff0000";
+        
+        const container = document.getElementById("gameContainer");
+        container.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div class="avatar-preview" style="font-size:2rem;">${selectedAvatar.emoji}</div>
+                <h2 style="margin:0;">${getCatName(currentCategory)}</h2>
+                <div style="background:${diffColor}; padding:4px 12px; border-radius:20px;">${diffName}</div>
+            </div>
+            <div class="progress-container"><div class="progress-bar" style="width:${progress}%"></div></div>
+            <div class="question-container">
+                <div class="question-text" id="questionTextElement"></div>
+            </div>
+            <div id="answersDiv"></div>
+            <div id="timerBarContainer"><div id="timerBar" style="width:100%; height:100%;"></div></div>
+            <p id="timerDisplay">⏳ 10 seconds</p>
+            <p>⭐ ${selectedAvatar.name}: ${score} / ${qIndex}</p>
+            <p>📊 Remaining: ${MIN_QS - qIndex}</p>
+            <button onclick="showMainMenu()" class="category-btn" style="background:#333; margin-top:8px;">🚪 Exit to Menu</button>
+        `;
+        
+        const ansDiv = document.getElementById("answersDiv");
+        q.answers.forEach((ans, idx) => {
+            const btn = document.createElement("button");
+            btn.innerText = ans;
+            btn.classList.add("answer-btn");
+            btn.disabled = true;
+            btn.onclick = () => handleAnswer(btn, idx);
+            ansDiv.appendChild(btn);
+        });
+        
+        const questionElement = document.getElementById("questionTextElement");
+        await animateQuestionText(questionElement, q.q, () => {
+            isTyping = false;
+            canAnswer = true;
+            const allBtns = document.querySelectorAll(".answer-btn");
+            allBtns.forEach(btn => btn.disabled = false);
+            startTimerUI();
+        });
+    }
+    
+    function startTimerUI() {
+        timeLeft = 10;
+        const bar = document.getElementById("timerBar");
+        const disp = document.getElementById("timerDisplay");
+        if(timer) clearInterval(timer);
+        timer = setInterval(() => {
+            if(!canAnswer) return;
+            timeLeft--;
+            if(bar) { const p = (timeLeft/10)*100; bar.style.width = p+"%"; if(timeLeft<=3) bar.style.background="#e74a3b"; else if(timeLeft<=5) bar.style.background="#f6c23e"; else bar.style.background="linear-gradient(90deg,#4a90e2,#ff6b35)"; }
+            if(disp) disp.innerText = `⏳ ${timeLeft} seconds`;
+            if(timeLeft <= 0) { clearInterval(timer); if(canAnswer) handleTimeout(); }
+        }, 1000);
+    }
+    
+    function handleTimeout() {
+        if(!canAnswer) return;
+        canAnswer = false;
+        clearInterval(timer);
+        const q = currentQuestions[qIndex];
+        const btns = document.querySelectorAll(".answer-btn");
+        btns.forEach(b=>b.disabled=true);
+        if(btns[q.correct]) btns[q.correct].classList.add("correct");
+        playWrong();
+        createFloatingEmojis(false);
+        setTimeout(()=>nextQuestion(), ANIM_DUR);
+    }
+    
+    function handleAnswer(btn, idx) {
+        if(!canAnswer || isTyping) return;
+        canAnswer = false;
+        clearInterval(timer);
+        const q = currentQuestions[qIndex];
+        const btns = document.querySelectorAll(".answer-btn");
+        btns.forEach(b=>b.disabled=true);
+        if(idx === q.correct) {
+            btn.classList.add("correct");
+            score++;
+            playCorrect();
+            createFloatingEmojis(true);
+        } else {
+            btn.classList.add("wrong");
+            if(btns[q.correct]) btns[q.correct].classList.add("correct");
+            playWrong();
+            createFloatingEmojis(false);
+        }
+        setTimeout(()=>nextQuestion(), ANIM_DUR);
+    }
+    
+    function nextQuestion() {
+        qIndex++;
+        if(qIndex >= MIN_QS) finishGame();
+        else loadQuestion();
+    }
+    
+    function finishGame() {
+        clearInterval(timer);
+        const percent = Math.round((score/MIN_QS)*100);
+        const container = document.getElementById("gameContainer");
+        container.innerHTML = `
+            <div class="avatar-preview" style="font-size:4rem;">${selectedAvatar.emoji}</div>
+            <h1>🏆 ${selectedAvatar.name} Completed!</h1>
+            <p style="font-size:2.5rem; margin:15px;">${score}/${MIN_QS}</p>
+            <p>📊 Score: ${percent}%</p>
+            <p>🎉 ${percent>=80?'Excellent! Champion!':percent>=60?'Good Job!':'Keep Practicing!'}</p>
+            <button onclick="showMainMenu()" class="category-btn">🏠 Main Menu</button>
+            <button onclick="location.reload()" class="category-btn" style="margin-top:8px;">🔄 Play Again</button>
+        `;
+    }
+    
+    function addSoundToggle() { if(!document.querySelector('.sound-toggle')){ const btn=document.createElement('button'); btn.className='sound-toggle'; btn.innerHTML='🔊'; btn.onclick=()=>{ soundEnabled=!soundEnabled; btn.innerHTML=soundEnabled?'🔊':'🔇'; }; document.body.appendChild(btn); } }
+    
+    // ======================== INIT ========================
+    loadCustom();
+    loadAvatar();
+    initAudio();
+    addSoundToggle();
+    showMainMenu();
+    
+    window.showMainMenu = showMainMenu;
+    window.selectDifficulty = selectDifficulty;
+    window.showEditor = showEditor;
+    window.switchTab = switchTab;
+    window.addCustomQuestion = addCustomQuestion;
+    window.deleteQuestion = deleteQuestion;
+    window.showAvatarSelector = showAvatarSelector;
+    window.selectAvatarById = selectAvatarById;
+    window.startGame = startGame;
+</script>
+</body>
+</html>
